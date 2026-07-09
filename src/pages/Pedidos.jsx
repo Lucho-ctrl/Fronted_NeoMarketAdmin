@@ -3,6 +3,7 @@ import { getPedidosSugeridos } from '../api/adminApi';
 import DataTable from '../components/DataTable';
 import ExportButtons from '../components/ExportButtons';
 import KpiCard from '../components/KpiCard';
+import { formatCurrency } from '../utils/formatHelpers';
 
 const Pedidos = () => {
   const [pedidos, setPedidos] = useState([]);
@@ -26,11 +27,6 @@ const Pedidos = () => {
   useEffect(() => {
     loadPedidos();
   }, []);
-
-  // Format currency helper
-  const formatCurrency = (val) => {
-    return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(val);
-  };
 
   const metrics = useMemo(() => {
     const totalPedidos = pedidos.length;

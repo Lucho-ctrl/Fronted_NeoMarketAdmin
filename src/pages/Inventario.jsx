@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { getInventario, getStockBajo } from '../api/adminApi';
 import DataTable from '../components/DataTable';
 import ExportButtons from '../components/ExportButtons';
+import { formatProductCategories } from '../utils/formatHelpers';
 
 const Inventario = () => {
   const [inventario, setInventario] = useState([]);
@@ -56,8 +57,8 @@ const Inventario = () => {
       )
     },
     { 
-      header: 'Categoría', 
-      accessor: (row) => row.producto?.categoria?.nombre || 'N/A', 
+      header: 'Categorías', 
+      accessor: (row) => formatProductCategories(row.producto?.categorias), 
       sortable: true 
     },
     { header: 'En Estante', accessor: 'cantidadEstanteria', sortable: true },
@@ -194,12 +195,12 @@ const Inventario = () => {
             columns={columns}
             data={inventario}
             searchable={true}
-            searchPlaceholder="Buscar por nombre, código de barras, categoría..."
+            searchPlaceholder="Buscar por nombre, código de barras, categorías..."
             searchKeys={[
               'stockMinimo',
               (row) => row.producto?.nombre || '',
               (row) => row.producto?.codigoBarras || '',
-              (row) => row.producto?.categoria?.nombre || ''
+              (row) => formatProductCategories(row.producto?.categorias)
             ]}
             pageSize={10}
           />

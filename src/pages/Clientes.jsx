@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { getClientes } from '../api/adminApi';
 import DataTable from '../components/DataTable';
 import ExportButtons from '../components/ExportButtons';
+import { formatDate } from '../utils/formatHelpers';
 
 const Clientes = () => {
   const [clientes, setClientes] = useState([]);
@@ -25,19 +26,6 @@ const Clientes = () => {
   useEffect(() => {
     loadClientes();
   }, []);
-
-  const formatDate = (val) => {
-    if (!val) return 'N/A';
-    if (Array.isArray(val)) {
-      const [year, month, day] = val;
-      return `${day}/${month}/${year}`;
-    }
-    try {
-      return new Date(val).toLocaleDateString('es-CO');
-    } catch (e) {
-      return String(val);
-    }
-  };
 
   const columns = [
     { header: 'ID', accessor: 'id', sortable: true },

@@ -3,6 +3,12 @@ import { getCompras } from '../api/adminApi';
 import DataTable from '../components/DataTable';
 import ExportButtons from '../components/ExportButtons';
 import KpiCard from '../components/KpiCard';
+import {
+  formatCurrency,
+  formatDate,
+  normalizePaymentMethod,
+  formatAdministradorNombre,
+} from '../utils/formatHelpers';
 
 const Compras = () => {
   const [compras, setCompras] = useState([]);
@@ -39,24 +45,6 @@ const Compras = () => {
     loadCompras();
   }, []);
 
-  // Format currency helper
-  const formatCurrency = (val) => {
-    return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(val);
-  };
-
-  // Format date helper
-  const formatDate = (val) => {
-    if (!val) return 'N/A';
-    if (Array.isArray(val)) {
-      const [year, month, day, hour, min] = val;
-      return `${day}/${month}/${year} ${String(hour).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
-    }
-    try {
-      return new Date(val).toLocaleString('es-CO');
-    } catch (e) {
-      return String(val);
-    }
-  };
 
   // Filtered purchases
   const filteredCompras = useMemo(() => {
@@ -116,11 +104,11 @@ const Compras = () => {
     },
     { 
       header: 'metodo_pago', 
-      accessor: 'metodoPago', 
+      accessor: (row) => normalizePaymentMethod(row.metodoPago), 
       sortable: true,
       cell: (row) => (
         <span className="badge badge-flat">
-          {row.metodoPago || 'EFECTIVO'}
+          {normalizePaymentMethod(row.metodoPago)}
         </span>
       )
     },
@@ -257,9 +245,9 @@ const Compras = () => {
             columns={columns}
             data={filteredCompras}
             searchable={true}
-            searchPlaceholder="Buscar por cajero, cliente, método de pago..."
+            searchPlaceholder="Buscar por administrador, cliente, método de pago..."
             searchKeys={[
-              'cajero', 
+              (c) => formatAdministradorNombre(c.administrador),
               'metodoPago', 
               (c) => c.cliente ? `${c.cliente.nombre} ${c.cliente.apellido}` : ''
             ]}
@@ -296,7 +284,7 @@ const Compras = () => {
                 </div>
                 <div className="meta-item">
                   <strong>Atendido por:</strong>
-                  <span>{selectedCompra.cajero || 'N/A'}</span>
+                  <span>{formatAdministradorNombre(selectedCompra.administrador)}</span>
                 </div>
               </div>
 

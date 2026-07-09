@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { 
   getEstadoTienda, 
-  getResumenHoy, 
   getMasVendidos, 
   getCompras 
 } from '../api/adminApi';
+import {
+  normalizePaymentMethod,
+  formatCurrency,
+  formatDate,
+} from '../utils/formatHelpers';
 import KpiCard from '../components/KpiCard';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
@@ -125,7 +129,7 @@ const Dashboard = () => {
     
     const counts = {};
     compras.forEach(c => {
-      const method = c.metodoPago || 'OTRO';
+      const method = normalizePaymentMethod(c.metodoPago);
       counts[method] = (counts[method] || 0) + 1;
     });
 
@@ -158,24 +162,6 @@ const Dashboard = () => {
     );
   }
 
-  // Format currency helper
-  const formatCurrency = (val) => {
-    return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(val);
-  };
-
-  // Format date helper
-  const formatDate = (val) => {
-    if (!val) return 'N/A';
-    if (Array.isArray(val)) {
-      const [year, month, day] = val;
-      return `${day}/${month}/${year}`;
-    }
-    try {
-      return new Date(val).toLocaleDateString('es-CO');
-    } catch (e) {
-      return String(val);
-    }
-  };
 
   // Custom tooltip for charts
   const CustomTooltip = ({ active, payload, label }) => {
@@ -391,7 +377,7 @@ const Dashboard = () => {
                         <td><strong>{formatCurrency(c.total || 0)}</strong></td>
                         <td>
                           <span className={`badge badge-flat`}>
-                            {c.metodoPago}
+                            {normalizePaymentMethod(c.metodoPago)}
                           </span>
                         </td>
                       </tr>
